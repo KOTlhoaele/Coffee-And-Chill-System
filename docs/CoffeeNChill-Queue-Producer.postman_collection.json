@@ -1,0 +1,442 @@
+{
+  "info": {
+    "_postman_id": "5b539785-ea7b-4b70-9efc-3a1c4397aed8",
+    "name": "CoffeeNChill Canteen API - Queue Producer",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58172671",
+    "_collection_link": "https://go.postman.co/collection/58172671-5b539785-ea7b-4b70-9efc-3a1c4397aed8?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Menu Management",
+      "item": [
+        {
+          "name": "Create Menu Item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Verifies CreateMenuItem stores a new item and returns it correctly.\r\n\r\npm.test(\"Status code is 201 Created\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Response echoes the submitted menu item\", function () {\r\n    const item = pm.response.json();\r\n    pm.expect(item.category).to.eql(\"Hot Drinks\");\r\n    pm.expect(item.sku).to.match(/^COF-\\d+$/);\r\n    pm.expect(item.name).to.eql(\"Espresso\");\r\n});\r\n\r\npm.test(\"Price is returned as a number\", function () {\r\n    pm.expect(pm.response.json().price).to.be.a(\"number\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"category\": \"Hot Drinks\",\r\n  \"sku\": \"COF-{{$randomInt}}\",\r\n  \"name\": \"Espresso\",\r\n  \"description\": \"Double shot of our house blend, served short and strong.\",\r\n  \"price\": 28.50,\r\n  \"isAvailable\": true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/menu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menu"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Create Menu Item",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"category\": \"Hot Drinks\",\r\n  \"sku\": \"COF-001\",\r\n  \"name\": \"Espresso\",\r\n  \"description\": \"Double shot of our house blend, served short and strong.\",\r\n  \"price\": 28.50,\r\n  \"isAvailable\": true\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/menu",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "menu"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "date",
+                  "value": "Sun, 13 Sep 2026 13:33:15 GMT"
+                },
+                {
+                  "key": "server",
+                  "value": "Kestrel"
+                },
+                {
+                  "key": "transfer-encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"category\": \"Hot Drinks\",\n  \"sku\": \"COF-001\",\n  \"name\": \"Espresso\",\n  \"description\": \"Double shot of our house blend, served short and strong.\",\n  \"price\": 28.5,\n  \"isAvailable\": true,\n  \"lastModified\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get All Menu Items",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Verifies the GetAllMenuItems endpoint returns a valid menu collection.\r\n\r\npm.test(\"Status code is 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response is a JSON array\", function () {\r\n    pm.expect(pm.response.json()).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Response time is under 2000ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n\r\npm.test(\"Menu items expose business fields, not storage keys\", function () {\r\n    const items = pm.response.json();\r\n\r\n    if (items.length > 0) {\r\n        pm.expect(items[0]).to.have.property(\"category\");\r\n        pm.expect(items[0]).to.have.property(\"sku\");\r\n        pm.expect(items[0]).to.have.property(\"name\");\r\n        pm.expect(items[0]).to.not.have.property(\"partitionKey\");\r\n        pm.expect(items[0]).to.not.have.property(\"rowKey\");\r\n    }\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/menu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menu"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Menu Item - Invalid (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Verifies CreateMenuItem rejects invalid input with a 400 and useful errors.\r\n\r\npm.test(\"Status code is 400 Bad Request\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Error response has a message\", function () {\r\n    pm.expect(pm.response.json()).to.have.property(\"message\");\r\n});\r\n\r\npm.test(\"Validation errors are listed\", function () {\r\n    const body = pm.response.json();\r\n    pm.expect(body.errors).to.be.an(\"array\");\r\n    pm.expect(body.errors.length).to.be.above(0);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"category\": \"Hot Drinks\",\r\n  \"sku\": \"COF-999\",\r\n  \"name\": \"\",\r\n  \"price\": -5\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/menu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menu"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Menu Item - Malformed JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Response reports invalid JSON\", function () {\r\n    const body = pm.response.json();\r\n    pm.expect(body.message).to.eql(\"Request body is not valid JSON.\");\r\n});\r\n\r\npm.test(\"Errors array is empty for parse failures\", function () {\r\n    const body = pm.response.json();\r\n    pm.expect(body.errors).to.be.an(\"array\").that.is.empty;\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"category\": \"Hot Drinks\",\r\n  \"sku\": \"COF-888\",\r\n  \"name\": \"Cappuccino\",\r\n  \"price\": 32.50",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/menu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menu"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Order Queue Producer",
+      "description": "These requests test POST /api/orders/queue, the required JSON payload, server-generated timestamps, and invalid input cases.",
+      "item": [
+        {
+          "name": "1. Queue a valid order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders/queue",
+            "description": "Expected: HTTP 202. The endpoint should serialize this payload to JSON and send it to order-processing-queue.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"OrderId\": \"ORD-2026-8801\",\n  \"CustomerName\": \"Jane Smith\",\n  \"SelectedItemSKUs\": [\"COF-001\", \"PAS-104\"],\n  \"TotalPrice\": 65.00,\n  \"OrderTimestamp\": \"2026-10-12T10:15:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 202 Accepted\", function () { pm.response.to.have.status(202); });",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Confirms the expected queue\", function () { pm.expect(result.queueName).to.eql(\"order-processing-queue\"); });",
+                  "pm.test(\"Returns the submitted OrderId\", function () { pm.expect(result.orderId).to.eql(\"ORD-2026-8801\"); });",
+                  "pm.test(\"Returns a queue message ID\", function () { pm.expect(result.queueMessageId).to.be.a(\"string\").and.not.empty; });",
+                  "pm.test(\"Returns a valid UTC order timestamp\", function () { pm.expect(Date.parse(result.orderTimestamp)).not.to.be.NaN; });",
+                  "pm.collectionVariables.set(\"lastQueuedOrderId\", result.orderId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Queue an order without OrderTimestamp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders/queue",
+            "description": "Expected: HTTP 202. The API should assign the current UTC timestamp if the request omits OrderTimestamp.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"OrderId\": \"ORD-2026-8802\",\n  \"CustomerName\": \"Alex Morgan\",\n  \"SelectedItemSKUs\": [\"COF-001\"],\n  \"TotalPrice\": 35.00\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 202 Accepted\", function () { pm.response.to.have.status(202); });",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Returns the submitted OrderId\", function () { pm.expect(result.orderId).to.eql(\"ORD-2026-8802\"); });",
+                  "pm.test(\"Generates a timestamp when one is omitted\", function () { pm.expect(result.orderTimestamp).to.be.a(\"string\").and.not.empty; pm.expect(Date.parse(result.orderTimestamp)).not.to.be.NaN; });",
+                  "pm.test(\"Returns a queue message ID\", function () { pm.expect(result.queueMessageId).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Reject an order with no CustomerName",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders/queue",
+            "description": "Expected: HTTP 400 because CustomerName is required.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"OrderId\": \"ORD-INVALID-001\",\n  \"SelectedItemSKUs\": [\"COF-001\"],\n  \"TotalPrice\": 25.00\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 400 Bad Request\", function () { pm.response.to.have.status(400); });",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Returns a useful validation error\", function () { pm.expect(result.message).to.be.a(\"string\").and.not.empty; pm.expect(result.errors.length).to.be.greaterThan(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Reject an empty SelectedItemSKUs array",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders/queue",
+            "description": "Expected: HTTP 400 because an order must contain at least one SKU.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"OrderId\": \"ORD-INVALID-002\",\n  \"CustomerName\": \"Taylor Reed\",\n  \"SelectedItemSKUs\": [],\n  \"TotalPrice\": 25.00\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 400 Bad Request\", function () { pm.response.to.have.status(400); });",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Returns a useful validation error\", function () { pm.expect(result.message).to.be.a(\"string\").and.not.empty; pm.expect(result.errors.length).to.be.greaterThan(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Reject a non-positive TotalPrice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders/queue",
+            "description": "Expected: HTTP 400 because TotalPrice must be greater than zero.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"OrderId\": \"ORD-INVALID-003\",\n  \"CustomerName\": \"Taylor Reed\",\n  \"SelectedItemSKUs\": [\"COF-001\"],\n  \"TotalPrice\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 400 Bad Request\", function () { pm.response.to.have.status(400); });",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Returns a useful validation error\", function () { pm.expect(result.message).to.be.a(\"string\").and.not.empty; pm.expect(result.errors.length).to.be.greaterThan(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Reject malformed JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders/queue",
+            "description": "Expected: HTTP 400 because the request body is not valid JSON.",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"OrderId\": \"ORD-BROKEN\", \"CustomerName\": ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Returns HTTP 400 Bad Request\", function () { pm.response.to.have.status(400); });",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Explains malformed JSON\", function () { pm.expect(result.message).to.include(\"valid JSON\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "lastQueuedOrderId",
+      "value": ""
+    }
+  ]
+}

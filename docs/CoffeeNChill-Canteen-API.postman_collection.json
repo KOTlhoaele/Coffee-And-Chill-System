@@ -1,0 +1,390 @@
+{
+  "info": {
+    "_postman_id": "5b539785-ea7b-4b70-9efc-3a1c4397aed8",
+    "name": "CoffeeNChill Canteen API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58172671",
+    "_collection_link": "https://go.postman.co/collection/58172671-5b539785-ea7b-4b70-9efc-3a1c4397aed8?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Menu Management",
+      "item": [
+        {
+          "name": "Create Menu Item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Verifies CreateMenuItem stores a new item and returns it correctly.\r\n\r\npm.test(\"Status code is 201 Created\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Response echoes the submitted menu item\", function () {\r\n    const item = pm.response.json();\r\n    pm.expect(item.category).to.eql(\"Hot Drinks\");\r\n    pm.expect(item.sku).to.match(/^COF-\\d+$/);\r\n    pm.expect(item.name).to.eql(\"Espresso\");\r\n});\r\n\r\npm.test(\"Price is returned as a number\", function () {\r\n    pm.expect(pm.response.json().price).to.be.a(\"number\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"category\": \"Hot Drinks\",\r\n  \"sku\": \"COF-{{$randomInt}}\",\r\n  \"name\": \"Espresso\",\r\n  \"description\": \"Double shot of our house blend, served short and strong.\",\r\n  \"price\": 28.50,\r\n  \"isAvailable\": true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/menu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menu"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Create Menu Item",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"category\": \"Hot Drinks\",\r\n  \"sku\": \"COF-001\",\r\n  \"name\": \"Espresso\",\r\n  \"description\": \"Double shot of our house blend, served short and strong.\",\r\n  \"price\": 28.50,\r\n  \"isAvailable\": true\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/menu",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "menu"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "date",
+                  "value": "Sun, 13 Sep 2026 13:33:15 GMT"
+                },
+                {
+                  "key": "server",
+                  "value": "Kestrel"
+                },
+                {
+                  "key": "transfer-encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"category\": \"Hot Drinks\",\n  \"sku\": \"COF-001\",\n  \"name\": \"Espresso\",\n  \"description\": \"Double shot of our house blend, served short and strong.\",\n  \"price\": 28.5,\n  \"isAvailable\": true,\n  \"lastModified\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get All Menu Items",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Verifies the GetAllMenuItems endpoint returns a valid menu collection.\r\n\r\npm.test(\"Status code is 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response is a JSON array\", function () {\r\n    pm.expect(pm.response.json()).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Response time is under 2000ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n\r\npm.test(\"Menu items expose business fields, not storage keys\", function () {\r\n    const items = pm.response.json();\r\n\r\n    if (items.length > 0) {\r\n        pm.expect(items[0]).to.have.property(\"category\");\r\n        pm.expect(items[0]).to.have.property(\"sku\");\r\n        pm.expect(items[0]).to.have.property(\"name\");\r\n        pm.expect(items[0]).to.not.have.property(\"partitionKey\");\r\n        pm.expect(items[0]).to.not.have.property(\"rowKey\");\r\n    }\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/menu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menu"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Menu Item - Invalid (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Verifies CreateMenuItem rejects invalid input with a 400 and useful errors.\r\n\r\npm.test(\"Status code is 400 Bad Request\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Error response has a message\", function () {\r\n    pm.expect(pm.response.json()).to.have.property(\"message\");\r\n});\r\n\r\npm.test(\"Validation errors are listed\", function () {\r\n    const body = pm.response.json();\r\n    pm.expect(body.errors).to.be.an(\"array\");\r\n    pm.expect(body.errors.length).to.be.above(0);\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"category\": \"Hot Drinks\",\r\n  \"sku\": \"COF-999\",\r\n  \"name\": \"\",\r\n  \"price\": -5\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/menu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menu"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Menu Item - Malformed JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Response reports invalid JSON\", function () {\r\n    const body = pm.response.json();\r\n    pm.expect(body.message).to.eql(\"Request body is not valid JSON.\");\r\n});\r\n\r\npm.test(\"Errors array is empty for parse failures\", function () {\r\n    const body = pm.response.json();\r\n    pm.expect(body.errors).to.be.an(\"array\").that.is.empty;\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"category\": \"Hot Drinks\",\r\n  \"sku\": \"COF-888\",\r\n  \"name\": \"Cappuccino\",\r\n  \"price\": 32.50",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/menu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "menu"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Get All Orders",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Checks the Orders endpoint responds and sends back a list\r\npm.test(\"Status code is 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response is a list of orders\", function () {\r\n    pm.expect(pm.response.json()).to.be.an(\"array\");\r\n});\r\n\r\n// Every order should be in one of the 4 lifecycle statuses\r\npm.test(\"Each order has a valid status\", function () {\r\n    const validStatuses = [\"Received\", \"Preparing\", \"Ready\", \"Collected\"];\r\n    pm.response.json().forEach(order => {\r\n        pm.expect(validStatuses).to.include(order.status);\r\n    });\r\n});  "
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order By ID - Not Found (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Asking for an order that isn't in the Orders table should give a clean 404, not a crash\r\npm.test(\"Status code is 404 Not Found\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\n// The error should explain what went wrong in the same ApiErrorDto format as the menu endpoints\r\npm.test(\"Error message mentions the missing order\", function () {\r\n    const body = pm.response.json();\r\n    pm.expect(JSON.stringify(body)).to.include(\"ORD-DOES-NOT-EXIST\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/ORD-DOES-NOT-EXIST",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "ORD-DOES-NOT-EXIST"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Place Order (Queue) - Flow 1 of 2",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Make a new order ID every run (e.g. ORD-TEST-1791489501000).\r\n// If we reused the same ID, ProcessOrderQueue would see it's already\r\n// \"Collected\" and skip it as a duplicate.\r\npm.collectionVariables.set(\"testOrderId\", \"ORD-TEST-\" + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// The queue endpoint should accept the order (200, 201 or 202 are all fine)\r\npm.test(\"Order was accepted onto the queue\", function () {\r\n    pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]);\r\n});\r\n\r\n// If Member 1's endpoint sends back its own OrderId, use that one for the next request\r\ntry {\r\n    const body = pm.response.json();\r\n    const returnedId = body.orderId || body.OrderId;\r\n    if (returnedId) {\r\n        pm.collectionVariables.set(\"testOrderId\", returnedId);\r\n    }\r\n} catch (e) {\r\n    // Response wasn't JSON, so we just keep the ID we made above\r\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"OrderId\": \"{{testOrderId}}\",\r\n  \"CustomerName\": \"Jane Smith\",\r\n  \"SelectedItemSKUs\": [\"COF-001\", \"PAS-104\"],\r\n  \"TotalPrice\": 65.00,\r\n  \"OrderTimestamp\": \"{{$isoTimestamp}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders/queue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "queue"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check Order Status - Flow 2 of 2",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// ProcessOrderQueue takes about 15 seconds to go Received -> Preparing -> Ready -> Collected\r\n// (5 seconds between each status), so wait 20 seconds before checking.\r\nsetTimeout(function () {}, 20000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\nconst order = pm.response.json();\r\n\r\n// Should be the same order that \"Place Order\" just put on the queue\r\npm.test(\"Found the order that was just placed\", function () {\r\n    pm.expect(order.orderId).to.eql(pm.collectionVariables.get(\"testOrderId\"));\r\n});\r\n\r\n// Proves ProcessOrderQueue picked it up and finished the whole lifecycle\r\npm.test(\"Queue function moved the order all the way to Collected\", function () {\r\n    pm.expect(order.status).to.eql(\"Collected\");\r\n});\r\n\r\npm.test(\"Customer details were saved correctly\", function () {\r\n    pm.expect(order.customerName).to.eql(\"Jane Smith\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{testOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "{{testOrderId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Checks the order that \"Place Order - Flow 1\" created, so this works on any machine,\r\n// even with a brand new empty Azurite (e.g. docker-compose up or the marker's PC)\r\npm.test(\"Status code is 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\nconst order = pm.response.json();\r\n\r\npm.test(\"Returns the order that was asked for\", function () {\r\n    pm.expect(order.orderId).to.eql(pm.collectionVariables.get(\"testOrderId\"));\r\n});\r\n\r\n// The queue function should have moved it Received -> Preparing -> Ready -> Collected\r\npm.test(\"Order reached the final status: Collected\", function () {\r\n    pm.expect(order.status).to.eql(\"Collected\");\r\n});\r\n\r\n// PartitionKey (OrderDate) should be the date part of the OrderTimestamp\r\npm.test(\"OrderDate was taken from the timestamp\", function () {\r\n    pm.expect(order.orderDate).to.eql(order.orderTimestamp.substring(0, 10));\r\n});\r\n\r\npm.test(\"Item SKUs came back as a list\", function () {\r\n    pm.expect(order.selectedItemSKUs).to.be.an(\"array\").that.includes(\"COF-001\");\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{testOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "{{testOrderId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "testOrderId",
+      "value": "http://localhost:7071/api"
+    }
+  ]
+}

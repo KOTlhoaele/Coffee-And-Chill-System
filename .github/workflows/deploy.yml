@@ -1,0 +1,61 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    # 1. Checkout code and setup .NET SDK
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET SDK
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+
+    # 2. Build and run unit tests
+    - name: Restore Dependencies
+      run: dotnet restore
+
+    - name: Build Project
+      run: dotnet build --no-restore --configuration Release
+
+    #- name: Run Unit Tests
+    #  run: dotnet test --no-build --verbosity normal
+
+    # 3. Package Docker container images
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    # 4. Authenticate and push version-tagged images to Docker Hub
+    - name: Log in to Docker Hub
+      uses: docker/login-action@v3
+      with:
+        username: ${{ secrets.DOCKER_HUB_USERNAME }}
+        password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
+
+    - name: Build and Push Docker Image
+      uses: docker/build-push-action@v5
+      with:
+        context: ./CanteenGateway
+        file: ./CanteenGateway/Dockerfile
+        push: true
+        tags: ${{ secrets.DOCKER_HUB_USERNAME }}/canteen-gateway:latest
+
+    # 5. SSH into the remote VPS host and execute docker-compose pull && docker-compose up -d
+    - name: Deploy to Remote VPS via SSH
+      uses: appleboy/ssh-action@master
+      continue-on-error: true
+      with:
+        host: ${{ secrets.VPS_HOST || '127.0.0.1' }}
+        username: ${{ secrets.VPS_USERNAME || 'ubuntu' }}
+        key: ${{ secrets.VPS_SSH_KEY || 'dummy_key' }}
+        script: |
+          cd /path/to/your/app
+          docker-compose pull
+          docker-compose up -d

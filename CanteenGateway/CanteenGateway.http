@@ -1,0 +1,6 @@
+@CanteenGateway_HostAddress = http://localhost:5229
+
+GET {{CanteenGateway_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,53 @@
+# CoffeeNChill — Part 2: Docker Compose Orchestration
+#
+# Start the whole stack with one command:
+#   docker-compose up -d
+#
+# Both images are pulled directly from Docker Hub (no local build paths).
+
+services:
+  # Azure Storage emulator (Blobs on 10000, Queues on 10001, Tables on 10002)
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    container_name: azurite_emulation
+    command: >
+      azurite
+      --location /data
+      --blobHost 0.0.0.0
+      --queueHost 0.0.0.0
+      --tableHost 0.0.0.0
+      --disableProductStyleUrl
+    ports:
+      - "10000:10000"
+      - "10001:10001"
+      - "10002:10002"
+    volumes:
+      - coffeenchill-azurite-data:/data
+    networks:
+      - coffeenchill-network
+    restart: unless-stopped
+
+  # Azure Functions host (HTTP triggers + ProcessOrderQueue queue trigger)
+  coffeenchill-functions:
+    image: kotlhoaele/coffeenchill-functions:v2.1
+    container_name: coffeenchill_functions_app
+    depends_on:
+      - azurite
+    ports:
+      - "7071:80"
+    environment:
+      # Uses the Docker service name "azurite" as the hostname on the shared network
+      AzureWebJobsStorage: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;QueueEndpoint=http://azurite:10001/devstoreaccount1;TableEndpoint=http://azurite:10002/devstoreaccount1;"
+      StorageConnectionString: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;QueueEndpoint=http://azurite:10001/devstoreaccount1;TableEndpoint=http://azurite:10002/devstoreaccount1;"
+      FUNCTIONS_WORKER_RUNTIME: dotnet-isolated
+    networks:
+      - coffeenchill-network
+    # Retries if the host starts before Azurite is ready
+    restart: unless-stopped
+
+networks:
+  coffeenchill-network:
+    driver: bridge
+
+volumes:
+  coffeenchill-azurite-data:

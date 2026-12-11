@@ -1,0 +1,230 @@
+{
+  "info": {
+    "name": "CoffeeNChill - Docker smoke tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Contributor: Tertius du Plessis."
+  },
+  "variable": [
+    {
+      "key": "category",
+      "value": "DockerTests"
+    },
+    {
+      "key": "itemId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Menu functions",
+      "item": [
+        {
+          "name": "1. Prepare a unique test item using the existing PUT upsert",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/menu/{{category}}/{{itemId}}",
+            "description": "The supplied update function inserts missing items. This is only a smoke-test fixture, not proof that POST is implemented.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Name\": \"Docker test coffee\",\n  \"Price\": 25.5,\n  \"IsAvailable\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"itemId\", \"DOCKER-\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Read the saved item from Azurite",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/menu/category/{{category}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const rows = pm.response.json().map(x => Object.fromEntries(Object.entries(x).map(([k,v]) => [k.toLowerCase(),v])));",
+                  "pm.test(\"Saved row and values match\", () => {",
+                  " const row = rows.find(x => x.rowkey === pm.collectionVariables.get(\"itemId\"));",
+                  " pm.expect(row).to.exist;",
+                  " pm.expect(row.partitionkey).to.eql(pm.collectionVariables.get(\"category\"));",
+                  " pm.expect(row.name).to.eql(\"Docker test coffee\");",
+                  " pm.expect(row.price).to.eql(25.5);",
+                  " pm.expect(row.isavailable).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Update price and availability",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/menu/{{category}}/{{itemId}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Name\": \"Docker test coffee\",\n  \"Price\": 29.5,\n  \"IsAvailable\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Check that the update persisted",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/menu/category/{{category}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const rows = pm.response.json().map(x => Object.fromEntries(Object.entries(x).map(([k,v]) => [k.toLowerCase(),v])));",
+                  "pm.test(\"Updated values persisted\", () => {",
+                  " const row = rows.find(x => x.rowkey === pm.collectionVariables.get(\"itemId\"));",
+                  " pm.expect(row).to.exist;",
+                  " pm.expect(row.price).to.eql(29.5);",
+                  " pm.expect(row.isavailable).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Delete this test item",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/menu/{{category}}/{{itemId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Verify that the test item is gone",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/menu/category/{{category}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const rows = pm.response.json().map(x => Object.fromEntries(Object.entries(x).map(([k,v]) => [k.toLowerCase(),v])));",
+                  "pm.test(\"Deleted item is absent\", () => {",
+                  " pm.expect(rows.some(x => x.rowkey === pm.collectionVariables.get(\"itemId\"))).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. Null update body is rejected",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/menu/{{category}}/{{itemId}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "null"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

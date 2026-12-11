@@ -1,0 +1,38 @@
+## Build output
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+[Ll]og/
+[Ll]ogs/
+
+## Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Rider / VS Code
+.idea/
+.vscode/
+
+## Azure Functions local artefacts
+local.settings.sample.json
+.azurefunctions/
+azurite-data/
+__blobstorage__/
+__queuestorage__/
+__azurite_db*__.json
+
+## NuGet
+*.nupkg
+packages/
+
+## OS
+.DS_Store
+Thumbs.db
+
+# NOTE: local.settings.json is intentionally NOT ignored.
+# It contains no secrets (only UseDevelopmentStorage=true) and the POE
+# brief requires all project files to be committed so a marker can clone
+# and run the project directly.
